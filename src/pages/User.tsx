@@ -6,10 +6,10 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { useWallet } from '../context/WalletContext';
 import { userPortfolio } from '../utils/mockData';
-import { formatAddress } from '../utils/wallet';
+import { WalletAddress } from '../components/ui/WalletAddress';
 
 export default function User() {
-  const { isConnected, address, disconnectWallet } = useWallet();
+  const { isConnected, address, disconnectWallet, isDisconnecting } = useWallet();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('portfolio');
   
@@ -98,17 +98,22 @@ export default function User() {
                 My Dashboard
               </h1>
               <div className="flex items-center text-gray-400">
-                <span
-                  className="bg-gray-800 rounded-full px-3 py-1 text-sm border border-gray-700 font-mono"
-                  title={address ?? undefined}
-                >
-                  {address ? formatAddress(address) : ''}
-                </span>
+                {address && (
+                  <WalletAddress
+                    address={address}
+                    className="!bg-gray-800 !border-gray-700"
+                  />
+                )}
               </div>
             </div>
             <div className="mt-4 md:mt-0">
-              <Button variant="outline" icon={<LogOutIcon size={16} />} onClick={disconnectWallet}>
-                Disconnect
+              <Button
+                variant="outline"
+                icon={<LogOutIcon size={16} />}
+                onClick={() => disconnectWallet()}
+                disabled={isDisconnecting}
+              >
+                {isDisconnecting ? 'Disconnecting...' : 'Disconnect'}
               </Button>
             </div>
           </div>
@@ -327,8 +332,13 @@ export default function User() {
                               </div>
                             </div>
                           </div>
-                          <Button variant="outline" size="sm" onClick={disconnectWallet}>
-                            Disconnect
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => disconnectWallet()}
+                            disabled={isDisconnecting}
+                          >
+                            {isDisconnecting ? 'Disconnecting...' : 'Disconnect'}
                           </Button>
                         </div>
                       </div>

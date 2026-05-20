@@ -3,18 +3,26 @@ import React, {
   createContext,
   useContext,
   useEffect,
-  useMemo
+  useCallback
 } from 'react';
-import { useAccount, useConnect, useDisconnect } from 'wagmi';
-import { metaMask } from 'wagmi/connectors';
+import { useAccount, useConnect, useDisconnect, useConfig, useConnectors } from 'wagmi';
+import { disconnect } from '@wagmi/core';
+import {
+  initMetaMaskDetection,
+  requestMetaMaskDetection,
+  subscribeMetaMaskAvailability
+} from '../utils/wallet';
 
 type WalletContextType = {
   isConnected: boolean;
   address: string | null;
   isAdmin: boolean;
+  isMetaMaskInstalled: boolean;
   isConnecting: boolean;
+  isDisconnecting: boolean;
   connectWallet: () => Promise<void>;
-  disconnectWallet: () => void;
+  disconnectWallet: () => Promise<void>;
+  refreshMetaMaskDetection: () => void;
 };
 
 const WalletContext = createContext<WalletContextType | undefined>(undefined);
@@ -27,13 +35,32 @@ function getAdminAddresses(): string[] {
     .filter(Boolean);
 }
 
-export function WalletProvider({ children }: { children: React.ReactNode }) {
-  const { address, isConnected } = useAccount();
-  const { connectAsync, isPending: isConnecting } = useConnect();
-  const { disconnect } = useDisconnect();
-  const [isAdmin, setIsAdmin] = useState(false);
+function findMetaMaskConnector(connectors: readonly { id: string; name: string; type?: string }[]) {
+  return connectors.find(
+    c => c.id === 'metaMaskSDK' || c.id === 'metaMask' || c.type === 'metaMask' || c.name === 'MetaMask'
+  );
+}
 
-  const metaMaskConnector = useMemo(() => metaMask(), []);
+export function WalletProvider({ children }: { children: React.ReactNode }) {
+  const { address, status, connector: activeConnector } = useAccount();
+  const connectors = useConnectors();
+  const { connectAsync, isPending: isConnecting } = useConnect();
+  const { disconnectAsync } = useDisconnect();
+  const config = useConfig();
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isDisconnecting, setIsDisconnecting] = useState(false);
+  const [isMetaMaskInstalled, setIsMetaMaskInstalled] = useState(false);
+
+  const isConnected = status === 'connected';
+
+  useEffect(() => {
+    const stopDetection = initMetaMaskDetection();
+    const unsubscribe = subscribeMetaMaskAvailability(setIsMetaMaskInstalled);
+    return () => {
+      stopDetection();
+      unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     if (!address) {
@@ -44,23 +71,54 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     setIsAdmin(adminAddresses.includes(address.toLowerCase()));
   }, [address]);
 
-  const connectWallet = async () => {
-    await connectAsync({ connector: metaMaskConnector });
-  };
+  const refreshMetaMaskDetection = useCallback(() => {
+    requestMetaMaskDetection();
+  }, []);
 
-  const disconnectWallet = () => {
-    disconnect();
-  };
+  const connectWallet = useCallback(async () => {
+    const metaMaskConnector = findMetaMaskConnector(connectors);
+    if (!metaMaskConnector) {
+      throw new Error('MetaMask connector is not available.');
+    }
+    await connectAsync({ connector: metaMaskConnector });
+  }, [connectAsync, connectors]);
+
+  const disconnectWallet = useCallback(async () => {
+    if (isDisconnecting) return;
+    setIsDisconnecting(true);
+    try {
+      await config.storage?.removeItem('recentConnectorId');
+
+      if (activeConnector) {
+        try {
+          await disconnectAsync({ connector: activeConnector });
+        } catch {
+          // fall through to global disconnect
+        }
+      }
+
+      await disconnect(config);
+
+      if (config.state.status !== 'disconnected') {
+        await disconnectAsync();
+      }
+    } finally {
+      setIsDisconnecting(false);
+    }
+  }, [isDisconnecting, config, activeConnector, disconnectAsync]);
 
   return (
     <WalletContext.Provider
       value={{
         isConnected,
-        address: address ?? null,
+        address: isConnected && address ? address : null,
         isAdmin,
+        isMetaMaskInstalled,
         isConnecting,
+        isDisconnecting,
         connectWallet,
-        disconnectWallet
+        disconnectWallet,
+        refreshMetaMaskDetection
       }}
     >
       {children}
