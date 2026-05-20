@@ -3,11 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "dev": "npm-run-all --parallel server client",
     "client": "vite",
     "build": "vite build",
     "server": "node server",
     "preview": "vite preview",
-    "prepare": "npm-run-all --parallel server client",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0"
   },
   "dependencies": {

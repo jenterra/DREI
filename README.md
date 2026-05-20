@@ -25,16 +25,27 @@ A decentralized real estate platform built with React, Vite, and Web3 technologi
    npm install
    ```
 
-3. Start the development server:
+3. Start the development servers (frontend + API):
    ```bash
    npm run dev
    ```
 
 4. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Deploy to Vercel
+
+This project deploys as a **static Vite frontend**. The Express API (`npm run server`) is for local development only unless you host it separately.
+
+1. Push the repo to GitHub and import it in [Vercel](https://vercel.com).
+2. Vercel will detect Vite automatically (`build`: `npm run build`, `output`: `dist`).
+3. Optional environment variables in the Vercel dashboard:
+   - `VITE_ENABLE_TESTNETS` — set to `true` to enable Sepolia
+   - `VITE_ADMIN_ADDRESSES` — comma-separated admin wallet addresses
+   - `VITE_WALLETCONNECT_PROJECT_ID` — WalletConnect Cloud project ID (if using WalletConnect later)
+
 ## Available Scripts
 
-- `npm run dev` - Start development server
+- `npm run dev` - Start frontend and API in parallel
 - `npm run build` - Build for production
 - `npm run preview` - Preview production build
 - `npm run lint` - Run ESLint

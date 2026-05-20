@@ -3,6 +3,7 @@
 interface ImportMetaEnv {
   readonly VITE_ENABLE_TESTNETS: string
   readonly VITE_ADMIN_ADDRESSES?: string
+  readonly VITE_WALLETCONNECT_PROJECT_ID?: string
 }
 
 interface Window {

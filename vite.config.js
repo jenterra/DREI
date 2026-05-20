@@ -13,7 +13,8 @@ export default defineConfig({
   server: {
     port: 3000,
     host: '0.0.0.0',
-    open: true,
+    // Disabled: CI/Vercel has no display browser (xdg-open ENOENT)
+    open: false,
   },
   build: {
     outDir: 'dist',
