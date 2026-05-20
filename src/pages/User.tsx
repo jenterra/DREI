@@ -6,6 +6,7 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { useWallet } from '../context/WalletContext';
 import { userPortfolio } from '../utils/mockData';
+import { formatAddress } from '../utils/wallet';
 
 export default function User() {
   const { isConnected, address, disconnectWallet } = useWallet();
@@ -97,9 +98,11 @@ export default function User() {
                 My Dashboard
               </h1>
               <div className="flex items-center text-gray-400">
-                <span className="bg-gray-800 rounded-full px-3 py-1 text-sm border border-gray-700">
-                  {address?.substring(0, 6)}...
-                  {address?.substring(address.length - 4)}
+                <span
+                  className="bg-gray-800 rounded-full px-3 py-1 text-sm border border-gray-700 font-mono"
+                  title={address ?? undefined}
+                >
+                  {address ? formatAddress(address) : ''}
                 </span>
               </div>
             </div>

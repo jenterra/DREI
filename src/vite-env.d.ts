@@ -2,7 +2,14 @@
 
 interface ImportMetaEnv {
   readonly VITE_ENABLE_TESTNETS: string
-  // more env variables...
+  readonly VITE_ADMIN_ADDRESSES?: string
+}
+
+interface Window {
+  ethereum?: {
+    isMetaMask?: boolean
+    request: (args: { method: string; params?: unknown[] }) => Promise<unknown>
+  }
 }
 
 interface ImportMeta {

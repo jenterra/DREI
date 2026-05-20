@@ -13,6 +13,7 @@ import { useWallet } from '../../context/WalletContext';
 import { WalletConnectModal } from '../modals/WalletConnectModal';
 import { Button } from '../ui/Button';
 import { Logo } from '../ui/Logo';
+import { formatAddress } from '../../utils/wallet';
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -75,9 +76,11 @@ export function Navbar() {
               <div className="ml-4 flex items-center md:ml-6">
                 {isConnected ? (
                   <div className="flex items-center">
-                    <span className="bg-gray-700 rounded-full px-3 py-1 text-sm text-gray-300 mr-3">
-                      {address?.substring(0, 6)}...
-                      {address?.substring(address.length - 4)}
+                    <span
+                      className="bg-gray-700 rounded-full px-3 py-1 text-sm text-gray-300 mr-3 font-mono"
+                      title={address ?? undefined}
+                    >
+                      {address ? formatAddress(address) : ''}
                     </span>
                     <Button onClick={disconnectWallet} variant="secondary">
                       Disconnect
@@ -130,9 +133,11 @@ export function Navbar() {
 
               {isConnected ? (
                 <div className="px-3 py-2">
-                  <span className="block text-gray-300 text-sm mb-2">
-                    {address?.substring(0, 6)}...
-                    {address?.substring(address.length - 4)}
+                  <span
+                    className="block text-gray-300 text-sm mb-2 font-mono"
+                    title={address ?? undefined}
+                  >
+                    {address ? formatAddress(address) : ''}
                   </span>
                   <Button onClick={disconnectWallet} variant="secondary" fullWidth>
                     Disconnect
